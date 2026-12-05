@@ -1,13 +1,12 @@
 <!doctype html>
 <html lang="th">
 <head>
-
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ระบบจัดการสต็อกและใบสั่งซื้อ - ร้านหม่าล่าทั่ง</title>
   
   <!-- Firebase Compat Library CDNs -->
-  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
 
 
@@ -831,10 +830,10 @@
         </div>
         <button type="submit" class="btn btn-primary" style="width:100%;">🔑 เข้าสู่ระบบ</button>
         
-        <div style="margin-top: 16px; font-size:12px; color:var(--muted); line-height: 1.4; text-align: center;">
-          💡 บัญชีเริ่มต้นทดลองงาน:<br>
-          <strong>Super Admin:</strong> admin / 1234<br>
-          <strong>พนักงาน (Staff):</strong> staff / 1234
+        <div style="margin-top: 16px; font-size:12px; color:var(--muted); line-height: 1.4; text-align: center;" id="auth-helper-text">
+          💡 <strong>การเปิดระบบครั้งแรก:</strong><br>
+          กรุณาคลิกแท็บ <strong>ลงทะเบียน (Register)</strong> เพื่อสร้างบัญชีคนแรก<br>
+          ซึ่งจะได้รับสิทธิ์เป็น <strong>Super Admin</strong> และอนุมัติเข้าใช้งานทันที!
         </div>
       </form>
 
@@ -1534,10 +1533,7 @@
       // Application State
       let state = {
         currentUser: null,
-        users: [
-          { username: "admin", password: "admin", role: "Super Admin", isApproved: true },
-          { username: "staff", password: "staff", role: "Staff", isApproved: true }
-        ],
+        users: [], // 🆕 Starts empty, so the VERY FIRST user registration automatically becomes approved Super Admin!
         shopHeader: "Holoyo",
         branchHeader: "ศูนย์อาหารโรงชาย KKU",
         shopLogo: "", // 🆕 Custom Shop Logo data URL
@@ -1824,9 +1820,7 @@
 
       // Load saved firebase config & custom logo from localStorage
       try {
-        const savedFbConfig = localStorage.getItem("malatang_fb_config");
-        if (savedFbConfig) {
-          const conf = JSON.parse(savedFbConfig);
+       const conf = JSON.parse(savedFbConfig);
           $("#fb-api-key").value = conf.apiKey || "AIzaSyClgKr0aJfKczKhWju1Y93Grt1BRpPtSd";
           $("#fb-auth-domain").value = conf.authDomain || "hoyolo-mala-stock.firebaseapp.com";
           $("#fb-project-id").value = conf.projectId || "hoyolo-mala-stock";
@@ -1835,6 +1829,7 @@
           $("#fb-app-id").value = conf.appId || "1:677704473795:web:89adfb9bff73f95902167";
           initFirebase(conf);
         }
+
 
         const savedLogo = localStorage.getItem("malatang_shop_logo");
         if (savedLogo) {
@@ -2009,15 +2004,22 @@
           return;
         }
 
-        // Newly registered accounts are always Staff and isApproved: false (Requires Super Admin Approval)
+        // 🆕 Check if this is the absolute first user in the array
+        const isFirstUser = state.users.length === 0;
+
         const newUser = { 
           username: usernameInput, 
           password: passwordInput, 
-          role: "Staff", 
-          isApproved: false 
+          role: isFirstUser ? "Super Admin" : "Staff", 
+          isApproved: isFirstUser ? true : false 
         };
         state.users.push(newUser);
-        alert(`✅ ส่งคำขอสมัครใช้บัญชีสำเร็จ! บัญชีของคุณอยู่ระหว่างรอการอนุมัติสิทธิ์เข้าใช้งานจาก Super Admin`);
+        
+        if (isFirstUser) {
+          alert(`👑 ยินดีต้อนรับ! คุณคือผู้ใช้งานคนแรกของระบบ ได้รับสิทธิ์เป็น "Super Admin" และได้รับการอนุมัติเข้าใช้งานเรียบร้อยแล้ว`);
+        } else {
+          alert(`✅ ส่งคำขอสมัครใช้บัญชีสำเร็จ! บัญชีของคุณอยู่ระหว่างรอการอนุมัติสิทธิ์เข้าใช้งานจาก Super Admin`);
+        }
         
         $("#form-auth-register").reset();
         // Go back to login tab
@@ -2952,7 +2954,7 @@
         const prod = state.products.find(p => p.id === itemId);
         if (prod) {
           if (prod.stock < qty) {
-            alert(`สต็อกมีไม่พอ! ปัจจุบันคงเหลือเพียง ${prod.stock} ${prod.unit}`);
+            alert("ยอดในระบบคงเหลือไม่พอ!");
             return;
           }
           prod.stock = Number((prod.stock - qty).toFixed(2));
@@ -3016,7 +3018,7 @@
           area.innerHTML = `
             <div style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
               <span class="helper-text">รูปแบบใบสั่งซื้อสำหรับ Makro (ระบุวันที่ ${escapeHtml(formattedDateTh)})</span>
-              <button type="button" class="btn btn-primary animate-pulse" id="btn-trigger-notification" style="font-size:12px; padding:6px 12px;">🔔 ส่งแจ้งเตือนคำสั่งซื้อ</button>
+              <button type="button" class="btn btn-primary" id="btn-trigger-notification" style="font-size:12px; padding:6px 12px;">🔔 ส่งแจ้งเตือนคำสั่งซื้อ</button>
             </div>
             <div class="makro-po-wrapper">
               <table class="makro-po-table">
@@ -3483,9 +3485,15 @@
         }
       }
 
-      // Initialize with Admin Login (for preview convenience, so they start in logged in admin mode)
-      state.currentUser = state.users[0];
-      loginSuccess();
+      // Check if there are users in the database
+      if (state.users.length > 0) {
+        state.currentUser = state.users[0]; // Auto-login to the first user
+        loginSuccess();
+      } else {
+        // Stay on Auth Screen and show custom helper
+        $("#auth-view").style.display = "flex";
+        $("#main-app").style.display = "none";
+      }
 
       renderAll();
     })();
