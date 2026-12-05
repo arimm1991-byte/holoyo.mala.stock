@@ -6,7 +6,7 @@
   <title>ระบบจัดการสต็อกและใบสั่งซื้อ - ร้านหม่าล่าทั่ง</title>
   
   <!-- Firebase Compat Library CDNs -->
-   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
 
 
@@ -1820,7 +1820,7 @@
 
       // Load saved firebase config & custom logo from localStorage
       try {
-       const conf = JSON.parse(savedFbConfig);
+         const conf = JSON.parse(savedFbConfig);
           $("#fb-api-key").value = conf.apiKey || "AIzaSyClgKr0aJfKczKhWju1Y93Grt1BRpPtSd";
           $("#fb-auth-domain").value = conf.authDomain || "hoyolo-mala-stock.firebaseapp.com";
           $("#fb-project-id").value = conf.projectId || "hoyolo-mala-stock";
@@ -1829,8 +1829,6 @@
           $("#fb-app-id").value = conf.appId || "1:677704473795:web:89adfb9bff73f95902167";
           initFirebase(conf);
         }
-
-
         const savedLogo = localStorage.getItem("malatang_shop_logo");
         if (savedLogo) {
           state.shopLogo = savedLogo;
@@ -3486,16 +3484,15 @@
       }
 
       // Check if there are users in the database
-      if (state.users.length > 0) {
+      if (state.users && state.users.length > 0) {
         state.currentUser = state.users[0]; // Auto-login to the first user
         loginSuccess();
       } else {
         // Stay on Auth Screen and show custom helper
         $("#auth-view").style.display = "flex";
         $("#main-app").style.display = "none";
+        renderAll();
       }
-
-      renderAll();
     })();
   </script>
 </body>
